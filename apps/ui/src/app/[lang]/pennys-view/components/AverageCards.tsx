@@ -10,7 +10,11 @@ import { getIncomeExpenseStacked } from '@/requests/charts/getIncomeExpenseStack
 import { ApiError } from '@/utils/clientApiFetch';
 import { formatCurrencyLabel } from '@/utils/formatCurrency';
 import { interpolate } from '@/utils/interpolate';
-import { STAT_CARD_STYLES } from '@/components/StatCards/statCardStyles';
+import {
+  STAT_CARD_ACCENTS,
+  STAT_CARD_STYLES,
+} from '@/components/StatCards/statCardStyles';
+import CardWave from '@/components/StatCards/CardWave';
 import ErrorBanner from '@/components/ErrorBanner/ErrorBanner';
 import { UiError } from '@/types/interfaces';
 
@@ -101,29 +105,6 @@ const Sparkle = ({ color }: { color: string }) => (
   </svg>
 );
 
-const Wave = ({ color }: { color: string }) => (
-  <Box
-    component="svg"
-    viewBox="0 0 400 40"
-    preserveAspectRatio="none"
-    aria-hidden
-    sx={{
-      position: 'absolute',
-      left: 0,
-      bottom: 0,
-      width: '100%',
-      height: 32,
-      pointerEvents: 'none',
-    }}
-  >
-    <path
-      d="M0 28 C70 10 130 12 200 24 C270 36 330 30 400 8 L400 40 L0 40 Z"
-      fill={color}
-      opacity="0.35"
-    />
-  </Box>
-);
-
 interface AverageCardProps {
   title: string;
   value: string;
@@ -169,7 +150,7 @@ function AverageCard({
           },
         }}
       >
-        <Wave color={accent} />
+        <CardWave color={accent} />
 
         <Box
           sx={{
@@ -339,7 +320,7 @@ export default function AverageCards({
         }
         bg={STAT_CARD_STYLES.income.bg}
         icon={STAT_CARD_STYLES.income.icon}
-        accent="#86C98C"
+        accent={STAT_CARD_ACCENTS.income}
         decoration="dashes"
       />
       <AverageCard
@@ -348,7 +329,7 @@ export default function AverageCards({
         caption={noFullMonths ? text.NO_FULL_MONTHS : text.PER_MONTH}
         bg={STAT_CARD_STYLES.expense.bg}
         icon={STAT_CARD_STYLES.expense.icon}
-        accent="#F08C9C"
+        accent={STAT_CARD_ACCENTS.expense}
         decoration="dashes"
       />
       <AverageCard
@@ -358,7 +339,7 @@ export default function AverageCards({
         caption={noFullMonths ? text.NO_FULL_MONTHS : text.SAVINGS_CAPTION}
         bg={STAT_CARD_STYLES.savings.bg}
         icon={STAT_CARD_STYLES.savings.icon}
-        accent="#BE95E6"
+        accent={STAT_CARD_ACCENTS.savings}
         decoration="sparkle"
       />
     </Box>

@@ -30,3 +30,11 @@ export const STAT_CARD_STYLES = {
     illustration: transactionsArt,
   },
 } as const;
+
+// Accent colour per figure for card decorations (waves, sparkles). Kept out of
+// STAT_CARD_STYLES so pages opt in rather than getting them via the spread.
+export const STAT_CARD_ACCENTS = {
+  income: '#86C98C',
+  expense: '#F08C9C',
+  savings: '#BE95E6',
+} as const;

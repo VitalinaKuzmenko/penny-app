@@ -4,7 +4,10 @@
 import { GetIncomeExpenseResponse } from 'schemas';
 import { formatCurrencyLabel } from '@/utils/formatCurrency';
 import StatCards from '@/components/StatCards/StatCards';
-import { STAT_CARD_STYLES } from '@/components/StatCards/statCardStyles';
+import {
+  STAT_CARD_ACCENTS,
+  STAT_CARD_STYLES,
+} from '@/components/StatCards/statCardStyles';
 
 interface SummaryCardsProps {
   // same totals the Income vs Expense chart shows; null while loading or on error
@@ -30,17 +33,20 @@ export default function SummaryCards({
           label: names.INCOME,
           value: format(data?.income),
           ...STAT_CARD_STYLES.income,
+          waveColor: STAT_CARD_ACCENTS.income,
         },
         {
           label: names.EXPENSE,
           // the chart shows expenses as a positive bar, so the card does too
           value: format(data ? Math.abs(data.expense) : undefined),
           ...STAT_CARD_STYLES.expense,
+          waveColor: STAT_CARD_ACCENTS.expense,
         },
         {
           label: names.SAVINGS,
           value: format(data?.savings),
           ...STAT_CARD_STYLES.savings,
+          waveColor: STAT_CARD_ACCENTS.savings,
         },
       ]}
     />

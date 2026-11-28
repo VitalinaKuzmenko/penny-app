@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import Image, { StaticImageData } from 'next/image';
 import InfoTooltip from '@/components/InfoTooltip/InfoTooltip';
+import CardWave from './CardWave';
 
 export interface StatCardItem {
   label: string;
@@ -14,6 +15,8 @@ export interface StatCardItem {
   bg: string;
   icon: StaticImageData;
   illustration: StaticImageData;
+  // draws a soft wave along the bottom of the card in this colour
+  waveColor?: string;
 }
 
 interface StatCardsProps {
@@ -99,12 +102,15 @@ export default function StatCards({ items, columns }: StatCardsProps) {
               },
             }}
           >
+            {card.waveColor && <CardWave color={card.waveColor} />}
+
             <Box
               className="card-icon"
               sx={{
                 width: 'clamp(40px, 15cqw, 64px)',
                 aspectRatio: '1',
                 display: 'flex',
+                position: 'relative',
               }}
             >
               <Image
@@ -115,7 +121,10 @@ export default function StatCards({ items, columns }: StatCardsProps) {
               />
             </Box>
 
-            <Box className="card-text" sx={{ minWidth: 0 }}>
+            <Box
+              className="card-text"
+              sx={{ minWidth: 0, position: 'relative' }}
+            >
               <Stack direction="row" spacing={0.5} alignItems="center">
                 <Typography
                   className="card-label"
@@ -154,6 +163,8 @@ export default function StatCards({ items, columns }: StatCardsProps) {
                 justifySelf: 'end',
                 // lets the illustration sit close to the card corner
                 m: '-8px -8px -12px 0',
+                // keeps the art above the optional wave
+                position: 'relative',
                 pointerEvents: 'none',
               }}
             >
