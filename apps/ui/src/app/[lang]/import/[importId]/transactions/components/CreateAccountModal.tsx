@@ -87,7 +87,7 @@ export default function CreateAccountModal({
         <CustomButton
           variantType="text"
           onClick={onClose}
-          disabledStyling={isSubmitting}
+          disabled={isSubmitting}
         >
           {pageText.CANCEL}
         </CustomButton>
@@ -95,7 +95,7 @@ export default function CreateAccountModal({
         <CustomButton
           variantType="primary"
           onClick={handleSubmit}
-          disabledStyling={isSubmitting}
+          loading={isSubmitting}
         >
           {pageText.CREATE}
         </CustomButton>

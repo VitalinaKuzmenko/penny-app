@@ -10,6 +10,7 @@ import { ImportService } from './import.service';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const IMPORT_ID = '22222222-2222-4222-8222-222222222222';
+const NEW_IMPORT_ID = '22222222-2222-4222-8222-222222222299';
 const ACCOUNT_ID = '33333333-3333-4333-8333-333333333333';
 const CATEGORY_ID = '44444444-4444-4444-8444-444444444444';
 const OVERRIDE_CATEGORY_ID = '55555555-5555-4555-8555-555555555555';
@@ -86,7 +87,15 @@ function createPrismaMock() {
   };
   return {
     tx,
-    transactionImport: { findFirst: jest.fn() },
+    transactionImport: {
+      findFirst: jest.fn(),
+      create: jest.fn().mockResolvedValue({ id: NEW_IMPORT_ID }),
+      findMany: jest.fn().mockResolvedValue([]),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
+    transactionImportRow: {
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
     transaction: { findMany: jest.fn().mockResolvedValue([]) },
     categoryMapping: { findMany: jest.fn().mockResolvedValue([]) },
     category: {
@@ -95,8 +104,9 @@ function createPrismaMock() {
           userCategories.filter((c) => where.id.in.includes(c.id)),
       ),
     },
-    $transaction: jest.fn(async (fn: (t: typeof tx) => Promise<void>) =>
-      fn(tx),
+    $transaction: jest.fn(
+      async (arg: ((t: typeof tx) => Promise<void>) | Promise<unknown>[]) =>
+        Array.isArray(arg) ? Promise.all(arg) : arg(tx),
     ),
   };
 }
@@ -124,6 +134,60 @@ describe('ImportService', () => {
     }).compile();
 
     service = module.get(ImportService);
+  });
+
+  describe('importCsv', () => {
+    const csv = Buffer.from(
+      'date,description,amount\n2026-01-01,Coffee,-3.5\n',
+    );
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    it("removes the user's pending imports older than 7 days, rows first, and keeps the new one", async () => {
+      prisma.transactionImport.findMany.mockResolvedValue([
+        { id: 'old-1' },
+        { id: 'old-2' },
+      ]);
+      const before = Date.now();
+
+      const result = await service.importCsv(USER_ID, csv);
+
+      expect(result).toEqual({ importId: NEW_IMPORT_ID });
+      const { where } = prisma.transactionImport.findMany.mock.calls[0][0];
+      expect(where).toMatchObject({
+        userId: USER_ID,
+        status: 'PENDING',
+        id: { not: NEW_IMPORT_ID },
+      });
+      const cutoff = where.createdAt.lt.getTime();
+      expect(cutoff).toBeGreaterThanOrEqual(before - 7 * DAY_MS);
+      expect(cutoff).toBeLessThanOrEqual(Date.now() - 7 * DAY_MS);
+      expect(prisma.transactionImportRow.deleteMany).toHaveBeenCalledWith({
+        where: { importId: { in: ['old-1', 'old-2'] } },
+      });
+      expect(prisma.transactionImport.deleteMany).toHaveBeenCalledWith({
+        where: { id: { in: ['old-1', 'old-2'] } },
+      });
+      expect(
+        prisma.transactionImportRow.deleteMany.mock.invocationCallOrder[0],
+      ).toBeLessThan(
+        prisma.transactionImport.deleteMany.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('deletes nothing when no pending import is stale', async () => {
+      await service.importCsv(USER_ID, csv);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.transactionImport.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('still returns the new import when the cleanup fails', async () => {
+      prisma.transactionImport.findMany.mockRejectedValue(new Error('db down'));
+
+      await expect(service.importCsv(USER_ID, csv)).resolves.toEqual({
+        importId: NEW_IMPORT_ID,
+      });
+    });
   });
 
   describe('getImportRows', () => {

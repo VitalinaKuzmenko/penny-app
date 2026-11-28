@@ -227,7 +227,8 @@
     "IMPORT_BUTTON": {
       "LABEL": "Импортировать транзакции",
       "TOOLTIP_NO_FILE": "Загрузите CSV для отправки транзакций",
-      "TOOLTIP_WITH_FILE": "Продолжить редактирование транзакций"
+      "TOOLTIP_WITH_FILE": "Продолжить редактирование транзакций",
+      "UPLOADING": "Загружаем ваш файл…"
     },
     "ERRORS": {
       "FILE_REQUIRED": {
@@ -325,6 +326,7 @@
     "FOOTER": {
       "BACK_TO_HOME_PAGE": "Назад на главную",
       "SAVE_BUTTON": "Перейти в Мой Penny",
+      "SAVING": "Сохраняем ваши транзакции…",
       "TRANSACTIONS_COUNT": "Транзакций: {count}",
       "SKIPPED_COUNT": "Пропущено дубликатов: {count}",
       "READY_TITLE": "Всё отлично!",

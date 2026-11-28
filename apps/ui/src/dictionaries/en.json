@@ -232,7 +232,8 @@
     "IMPORT_BUTTON": {
       "LABEL": "Import transactions",
       "TOOLTIP_NO_FILE": "Upload CSV file to submit transactions",
-      "TOOLTIP_WITH_FILE": "Proceed editing transactions"
+      "TOOLTIP_WITH_FILE": "Proceed editing transactions",
+      "UPLOADING": "Uploading your file…"
     },
 
     "ERRORS": {
@@ -331,6 +332,7 @@
     "FOOTER": {
       "BACK_TO_HOME_PAGE": "Back to home",
       "SAVE_BUTTON": "Go to Penny's View",
+      "SAVING": "Saving your transactions…",
       "TRANSACTIONS_COUNT": "{count} transactions",
       "SKIPPED_COUNT": "{count} duplicates (skipped)",
       "READY_TITLE": "Looks good!",

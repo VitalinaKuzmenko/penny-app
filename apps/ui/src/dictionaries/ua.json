@@ -227,7 +227,8 @@
     "IMPORT_BUTTON": {
       "LABEL": "Імпортувати транзакції",
       "TOOLTIP_NO_FILE": "Завантажте CSV для відправки транзакцій",
-      "TOOLTIP_WITH_FILE": "Продовжити редагування транзакцій"
+      "TOOLTIP_WITH_FILE": "Продовжити редагування транзакцій",
+      "UPLOADING": "Завантажуємо ваш файл…"
     },
     "ERRORS": {
       "FILE_REQUIRED": {
@@ -325,6 +326,7 @@
     "FOOTER": {
       "BACK_TO_HOME_PAGE": "Назад на головну",
       "SAVE_BUTTON": "Перейти до Мій Penny",
+      "SAVING": "Зберігаємо ваші транзакції…",
       "TRANSACTIONS_COUNT": "Транзакцій: {count}",
       "SKIPPED_COUNT": "Пропущено дублікатів: {count}",
       "READY_TITLE": "Усе чудово!",

@@ -24,6 +24,9 @@ import { parseDate } from '../utils/parse-date';
 import { buildTransactionFingerprint } from '../utils/transaction-fingerprint';
 import { resolveTransactionType } from '../utils/transaction-type';
 
+// Unconfirmed imports are only review scratch data; they are dropped after this long
+const PENDING_IMPORT_RETENTION_DAYS = 7;
+
 @Injectable()
 export class ImportService {
   constructor(
@@ -141,7 +144,52 @@ export class ImportService {
       importId: importEntity.id,
     });
 
+    // The upload already succeeded, so a failed cleanup must not fail it
+    try {
+      await this.removeStalePendingImports(userId, importEntity.id);
+    } catch (err) {
+      this.logger.warn('Cleaning up stale pending imports failed', {
+        userId,
+        error: (err as Error).message,
+      });
+    }
+
     return { importId: importEntity.id };
+  }
+
+  // Real transactions never reference an import, so only staging data is removed
+  private async removeStalePendingImports(
+    userId: string,
+    keepImportId: string,
+  ): Promise<void> {
+    const cutoff = new Date(
+      Date.now() - PENDING_IMPORT_RETENTION_DAYS * 24 * 60 * 60 * 1000,
+    );
+
+    const stale = await this.prisma.transactionImport.findMany({
+      where: {
+        userId,
+        status: ImportStatus.PENDING,
+        createdAt: { lt: cutoff },
+        id: { not: keepImportId },
+      },
+      select: { id: true },
+    });
+    if (!stale.length) return;
+
+    const ids = stale.map((s) => s.id);
+    // rows have no cascade, so they go first
+    await this.prisma.$transaction([
+      this.prisma.transactionImportRow.deleteMany({
+        where: { importId: { in: ids } },
+      }),
+      this.prisma.transactionImport.deleteMany({ where: { id: { in: ids } } }),
+    ]);
+
+    this.logger.info('Removed stale pending imports', {
+      userId,
+      removed: ids.length,
+    });
   }
 
   async getImportRows(

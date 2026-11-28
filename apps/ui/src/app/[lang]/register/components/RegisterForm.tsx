@@ -2,7 +2,7 @@
 
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useTransition } from 'react';
 import {
   TextField,
   Typography,
@@ -22,6 +22,7 @@ import { registerUser } from '@/requests/registerUser';
 import { getNestedDict, getTranslatedError } from '@/utils/getNestedDict';
 import { UiError } from '@/types/interfaces';
 import { useAuth } from '@/providers/AuthProvider';
+import { useGoogleSignIn } from '@/hooks/useGoogleSignIn';
 import GoogleIcon from '@mui/icons-material/Google';
 import MailOutline from '@mui/icons-material/MailOutline';
 import LockOutlined from '@mui/icons-material/LockOutlined';
@@ -45,6 +46,10 @@ export default function RegisterPage({ registerPageText }: RegisterPageProps) {
   const [error, setError] = useState<UiError | null>(null);
 
   const { refetchUser } = useAuth();
+  // stays pending until the next page has rendered, so the buttons can't be re-clicked meanwhile
+  const [isNavigating, startNavigation] = useTransition();
+  const { isRedirecting: isGoogleRedirecting, signInWithGoogle } =
+    useGoogleSignIn();
 
   const {
     register,
@@ -62,7 +67,7 @@ export default function RegisterPage({ registerPageText }: RegisterPageProps) {
       await registerUser(payload);
 
       await refetchUser();
-      router.push('/pennys-view');
+      startNavigation(() => router.push('/pennys-view'));
     } catch (err: any) {
       if (err.data?.field && err.data?.code) {
         const translatedMessage = getNestedDict(
@@ -88,10 +93,6 @@ export default function RegisterPage({ registerPageText }: RegisterPageProps) {
 
   const handleSignInClick = () => {
     router.push('/signin');
-  };
-
-  const handleGoogleSignInClick = () => {
-    window.location.href = `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/google`;
   };
 
   const adornment = (icon: ReactNode) => (
@@ -253,7 +254,8 @@ export default function RegisterPage({ registerPageText }: RegisterPageProps) {
           variantType="primary"
           color="secondary"
           fullWidth
-          loading={isSubmitting}
+          loading={isSubmitting || isNavigating}
+          disabled={isGoogleRedirecting}
           startIcon={<PersonAddAltOutlined />}
           sx={{ py: 1, fontSize: '1rem', borderRadius: '12px' }}
         >
@@ -275,7 +277,9 @@ export default function RegisterPage({ registerPageText }: RegisterPageProps) {
         variantType="outlined"
         color="secondary"
         fullWidth
-        onClick={handleGoogleSignInClick}
+        onClick={signInWithGoogle}
+        loading={isGoogleRedirecting}
+        disabled={isSubmitting || isNavigating}
         startIcon={<GoogleIcon />}
         sx={{
           py: 0.75,

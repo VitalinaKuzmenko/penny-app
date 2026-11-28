@@ -2,9 +2,10 @@
 
 import { Box, Container, Paper, Stack, Tooltip } from '@mui/material';
 import FileUploadOutlined from '@mui/icons-material/FileUploadOutlined';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useTransition } from 'react';
 
 import CustomButton from '@/components/ui/CustomButton/CustomButton';
+import LoadingOverlay from '@/components/ui/LoadingOverlay/LoadingOverlay';
 import UploadFileContainer from './UploadFileContainer';
 import UploadCsvTrustBar from './UploadCsvTrustBar';
 import UploadCsvFormatOverview from './UploadCsvFormatOverview';
@@ -30,6 +31,9 @@ export default function UploadCsvSection({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<UiError | null>(null);
+  // stays pending until the review page has rendered, so the import can't be submitted twice
+  const [isNavigating, startNavigation] = useTransition();
+  const isImporting = loading || isNavigating;
 
   const router = useRouter();
 
@@ -42,7 +46,7 @@ export default function UploadCsvSection({
 
       const { importId } = await uploadCsvFile(selectedFile);
 
-      router.push(`/import/${importId}/transactions`);
+      startNavigation(() => router.push(`/import/${importId}/transactions`));
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
@@ -111,7 +115,7 @@ export default function UploadCsvSection({
                 <CustomButton
                   variantType="primary"
                   disabledStyling={!selectedFile}
-                  loading={loading}
+                  loading={isImporting}
                   onClick={handleImport}
                   fullWidth
                   startIcon={
@@ -134,6 +138,11 @@ export default function UploadCsvSection({
           <UploadCsvTrustBar trustBarTextItems={uploadCsvPageText.TRUST_BAR} />
         </Stack>
       </Box>
+
+      <LoadingOverlay
+        open={isImporting}
+        message={uploadCsvPageText.IMPORT_BUTTON.UPLOADING}
+      />
     </Container>
   );
 }
