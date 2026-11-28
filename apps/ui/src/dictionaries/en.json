@@ -443,7 +443,14 @@
       },
       "INCOME_EXPENSE_STACKED": {
         "TITLE": "Income & Expense Over Time",
-        "TOOLTIP": "Tracks how your income and expenses change over time to identify trends and gaps."
+        "TOOLTIP": "Tracks how your income and expenses change over time to identify trends and gaps.",
+        "SAVINGS_TITLE": "Savings Over Time",
+        "SAVINGS_TOOLTIP": "Shows how much you saved each month (income minus expenses). Bars below zero mean you spent more than you earned.",
+        "VIEWS": {
+          "LABEL": "Chart view",
+          "INCOME_EXPENSE": "Income & Expense",
+          "SAVINGS": "Savings"
+        }
       },
       "MONTHLY_SPENDING": {
         "TITLE": "Monthly Spending by Category",
