@@ -10,7 +10,34 @@ interface AccountDateCardProps {
   index?: number;
 }
 
-const tones = ['#FDEBEE', '#E9F8EF', '#EAF0FC', '#F3E8FA'];
+// 24 pastel tones, evenly spaced around the colour wheel and ordered so that
+// neighbouring cards differ clearly. Accounts beyond 24 start over.
+const tones = [
+  '#FCD5D5',
+  '#DEFCD5',
+  '#D5E8FC',
+  '#FCD5F2',
+  '#FCFCD5',
+  '#D5FCF2',
+  '#E8D5FC',
+  '#FCDED5',
+  '#D5FCD5',
+  '#D5DEFC',
+  '#FCD5E8',
+  '#F2FCD5',
+  '#D5FCFC',
+  '#F2D5FC',
+  '#FCE8D5',
+  '#D5FCDE',
+  '#D5D5FC',
+  '#FCD5DE',
+  '#E8FCD5',
+  '#D5F2FC',
+  '#FCD5FC',
+  '#FCF2D5',
+  '#D5FCE8',
+  '#DED5FC',
+];
 
 // Client component so sx can read the theme; dates are pre-formatted on the server
 export default function AccountDateCard({
