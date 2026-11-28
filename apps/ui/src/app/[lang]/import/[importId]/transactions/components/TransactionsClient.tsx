@@ -28,6 +28,7 @@ import { UiError } from '@/types/interfaces';
 
 import ErrorBanner from '@/components/ErrorBanner/ErrorBanner';
 import CustomButton from '@/components/ui/CustomButton/CustomButton';
+import LoadingOverlay from '@/components/ui/LoadingOverlay/LoadingOverlay';
 import BulkTagBar from '@/components/BulkTagBar/BulkTagBar';
 import ImportStepper from '@/components/ImportStepper/ImportStepper';
 import PageHero from '@/components/PageHero/PageHero';
@@ -204,6 +205,8 @@ export default function TransactionsClient({
 
       await saveTransactions(importId, payload);
 
+      // Stay in the saving state: the page is still navigating, and
+      // re-enabling the buttons now would allow a second submit
       router.push('/pennys-view');
     } catch (error: any) {
       console.error('Confirm import failed:', error.data);
@@ -214,7 +217,6 @@ export default function TransactionsClient({
       );
 
       setApiError(uiError);
-    } finally {
       setIsSaving(false);
     }
   };
@@ -452,14 +454,15 @@ export default function TransactionsClient({
             variantType="text"
             color="secondary"
             onClick={goToHomePage}
-            disabledStyling={isSaving}
+            disabled={isSaving}
           >
             {transactionsPageText.FOOTER.BACK_TO_HOME_PAGE}
           </CustomButton>
 
           <CustomButton
             variantType="primary"
-            disabledStyling={!areButtonsEnabled || isSaving}
+            disabledStyling={!areButtonsEnabled}
+            loading={isSaving}
             onClick={handleTransactionSave}
             startIcon={
               <BarChartOutlined sx={{ fontSize: '1.6rem !important' }} />
@@ -484,6 +487,11 @@ export default function TransactionsClient({
         onClose={() => setIsCreateModalOpen(false)}
         onCreated={refetchAccounts}
         pageText={transactionsPageText.CREATE_ACCOUNT_MODAL}
+      />
+
+      <LoadingOverlay
+        open={isSaving}
+        message={transactionsPageText.FOOTER.SAVING}
       />
     </Container>
   );

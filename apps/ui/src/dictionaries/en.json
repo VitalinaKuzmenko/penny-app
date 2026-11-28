@@ -331,6 +331,7 @@
     "FOOTER": {
       "BACK_TO_HOME_PAGE": "Back to home",
       "SAVE_BUTTON": "Go to Penny's View",
+      "SAVING": "Saving your transactions…",
       "TRANSACTIONS_COUNT": "{count} transactions",
       "SKIPPED_COUNT": "{count} duplicates (skipped)",
       "READY_TITLE": "Looks good!",
