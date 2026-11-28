@@ -227,7 +227,8 @@
     "IMPORT_BUTTON": {
       "LABEL": "Импортировать транзакции",
       "TOOLTIP_NO_FILE": "Загрузите CSV для отправки транзакций",
-      "TOOLTIP_WITH_FILE": "Продолжить редактирование транзакций"
+      "TOOLTIP_WITH_FILE": "Продолжить редактирование транзакций",
+      "UPLOADING": "Загружаем ваш файл…"
     },
     "ERRORS": {
       "FILE_REQUIRED": {

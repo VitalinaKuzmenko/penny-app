@@ -18,9 +18,10 @@ import { Visibility, VisibilityOff } from '@mui/icons-material';
 import GoogleIcon from '@mui/icons-material/Google';
 
 import { useForm } from 'react-hook-form';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/providers/AuthProvider';
+import { useGoogleSignIn } from '@/hooks/useGoogleSignIn';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import AuthCard from '@/components/AuthCard/AuthCard';
@@ -48,6 +49,10 @@ export default function SignInForm({ signInPageText }: SignInFormProps) {
   const searchParams = useSearchParams();
 
   const { refetchUser } = useAuth();
+  // stays pending until the next page has rendered, so the buttons can't be re-clicked meanwhile
+  const [isNavigating, startNavigation] = useTransition();
+  const { isRedirecting: isGoogleRedirecting, signInWithGoogle } =
+    useGoogleSignIn();
 
   const {
     register,
@@ -81,15 +86,11 @@ export default function SignInForm({ signInPageText }: SignInFormProps) {
     router.push('/register');
   };
 
-  const handleGoogleSignInClick = () => {
-    window.location.href = `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/google`;
-  };
-
   const onSubmit = async (data: LoginInput) => {
     try {
       await loginUser(data);
       await refetchUser();
-      router.push('/pennys-view');
+      startNavigation(() => router.push('/pennys-view'));
     } catch (err: any) {
       if (err.data?.field && err.data?.code) {
         const translatedMessage = getNestedDict(
@@ -179,7 +180,8 @@ export default function SignInForm({ signInPageText }: SignInFormProps) {
           type="submit"
           variantType="primary"
           color="secondary"
-          loading={isSubmitting}
+          loading={isSubmitting || isNavigating}
+          disabled={isGoogleRedirecting}
           startIcon={<LoginRounded />}
           sx={{ py: 1, fontSize: '1rem', borderRadius: '12px' }}
         >
@@ -201,7 +203,9 @@ export default function SignInForm({ signInPageText }: SignInFormProps) {
         variantType="outlined"
         color="secondary"
         fullWidth
-        onClick={handleGoogleSignInClick}
+        onClick={signInWithGoogle}
+        loading={isGoogleRedirecting}
+        disabled={isSubmitting || isNavigating}
         startIcon={<GoogleIcon />}
         sx={{
           py: 0.75,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
 import Person from '@mui/icons-material/Person';
 import MailOutline from '@mui/icons-material/MailOutline';
@@ -24,6 +24,8 @@ export default function ProfileClientSection({
   profilePageText,
 }: ProfileClientProps) {
   const [loading, setLoading] = useState(false);
+  // stays pending until the home page has rendered, so the page doesn't flash the signed-out view
+  const [isNavigating, startNavigation] = useTransition();
   const [error, setError] = useState<UiError | null>(null);
   const { user, setUser } = useAuth();
 
@@ -31,35 +33,37 @@ export default function ProfileClientSection({
 
   const handleSignOut = async () => {
     setLoading(true);
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/logout`,
-      {
-        method: 'POST',
-        credentials: 'include',
-      },
-    );
+    setError(null);
 
-    if (!res.ok) {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/auth/logout`,
+        {
+          method: 'POST',
+          credentials: 'include',
+        },
+      );
+
+      if (!res.ok) throw new Error('Sign out failed');
+
+      startNavigation(() => router.push('/'));
+      setUser(null);
+    } catch {
       setError({
         title: profilePageText.ERRORS.SIGN_OUT.TITLE,
         message: profilePageText.ERRORS.SIGN_OUT.MESSAGE,
         severity: 'error',
       });
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setLoading(false);
-
-    router.push('/');
-    setUser(null);
   };
 
   const handleSignInClick = () => {
     router.push('/signin');
   };
 
-  if (loading) return <Spinner fullScreen />;
+  if (loading || isNavigating) return <Spinner fullScreen />;
 
   if (!user)
     return (

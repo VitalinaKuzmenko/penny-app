@@ -232,7 +232,8 @@
     "IMPORT_BUTTON": {
       "LABEL": "Import transactions",
       "TOOLTIP_NO_FILE": "Upload CSV file to submit transactions",
-      "TOOLTIP_WITH_FILE": "Proceed editing transactions"
+      "TOOLTIP_WITH_FILE": "Proceed editing transactions",
+      "UPLOADING": "Uploading your file…"
     },
 
     "ERRORS": {
