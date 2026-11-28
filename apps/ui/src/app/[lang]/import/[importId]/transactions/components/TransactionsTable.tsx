@@ -147,6 +147,8 @@ export default function TransactionsTable({
               onChange={(e) =>
                 onChangeDescription(params.row.id, e.target.value)
               }
+              // keys typed here (space, Home/End, arrows) must not reach the grid's shortcuts
+              onKeyDown={(e) => e.stopPropagation()}
               style={{
                 width: '100%',
                 border: 'none',
