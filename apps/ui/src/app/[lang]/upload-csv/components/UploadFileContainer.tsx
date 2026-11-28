@@ -5,7 +5,9 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import InsertDriveFileOutlined from '@mui/icons-material/InsertDriveFileOutlined';
 import Image from 'next/image';
 import uploadIllustration from '../../../../../public/Upload_image.png';
-import { useRef } from 'react';
+import { DragEvent, useRef, useState } from 'react';
+
+const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes('Files');
 
 interface UploadFileContainerProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,6 +22,9 @@ const UploadFileContainer = ({
   onFileUpload,
 }: UploadFileContainerProps) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  // dragenter/dragleave also fire for child elements, so count them
+  const dragDepth = useRef(0);
 
   const handleChooseFile = () => {
     fileInputRef.current?.click();
@@ -27,21 +32,57 @@ const UploadFileContainer = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // reset so picking the same file again still fires onChange
+    e.target.value = '';
     if (!file) return;
 
     onFileUpload(file);
   };
 
+  const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth.current += 1;
+    setIsDragging(true);
+  };
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasFiles(e)) return;
+    // without this the browser opens the file instead of dropping it here
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasFiles(e)) return;
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setIsDragging(false);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth.current = 0;
+    setIsDragging(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (file) onFileUpload(file);
+  };
+
   return (
     <Box
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
       sx={{
         p: { xs: 3, md: 4 },
         borderRadius: '20px',
         border: '2px dashed',
-        borderColor: 'secondary.light',
-        bgcolor: '#FBF2FE',
+        borderColor: isDragging ? 'secondary.main' : 'secondary.light',
+        bgcolor: isDragging ? '#F3E1FB' : '#FBF2FE',
         textAlign: 'center',
-        transition: 'border-color 0.2s ease',
+        transition: 'border-color 0.2s ease, background-color 0.2s ease',
         '&:hover': { borderColor: 'secondary.main' },
       }}
     >

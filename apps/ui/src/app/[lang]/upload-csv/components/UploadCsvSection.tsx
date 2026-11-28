@@ -52,7 +52,16 @@ export default function UploadCsvSection({
     }
   };
 
-  const handleFileUpload = (file: File) => setSelectedFile(file);
+  // a dropped file skips the picker's accept=".csv", so check it here too
+  const handleFileUpload = (file: File) => {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      const { TITLE, MESSAGE } = uploadCsvPageText.ERRORS.FILE_NOT_CSV;
+      setError({ severity: 'error', title: TITLE, message: MESSAGE });
+      return;
+    }
+    setError(null);
+    setSelectedFile(file);
+  };
 
   return (
     <Container maxWidth="xl" disableGutters>
