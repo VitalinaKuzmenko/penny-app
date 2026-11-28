@@ -142,6 +142,36 @@ describe('ImportService', () => {
     );
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    it('reads quoted amounts with thousands separators', async () => {
+      const quoted = Buffer.from(
+        [
+          'date,description,amount',
+          '2026-01-01,Rent,"-1,000.00"',
+          '2026-01-02,Salary,"4,330.61"',
+          '2026-01-03,Coffee,-3.5',
+        ].join('\n'),
+      );
+
+      await service.importCsv(USER_ID, quoted);
+
+      const { data } =
+        prisma.transactionImport.create.mock.calls[0][0].data.rows.createMany;
+      expect(data.map((r: { amount: number }) => r.amount)).toEqual([
+        -1000, 4330.61, -3.5,
+      ]);
+    });
+
+    it('still rejects an amount it cannot read, with its row number', async () => {
+      const bad = Buffer.from(
+        'date,description,amount\n2026-01-01,Rent,"1,50"\n',
+      );
+
+      await expect(service.importCsv(USER_ID, bad)).rejects.toMatchObject({
+        response: { code: 'import.invalid_amount', meta: { row: 2 } },
+      });
+      expect(prisma.transactionImport.create).not.toHaveBeenCalled();
+    });
+
     it("removes the user's pending imports older than 7 days, rows first, and keeps the new one", async () => {
       prisma.transactionImport.findMany.mockResolvedValue([
         { id: 'old-1' },

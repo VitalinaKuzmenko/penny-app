@@ -20,6 +20,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TagsService } from '../tags/tags.service';
 import { formatDateToString } from '../utils/formatDateToString';
 import { WinstonLogger } from '../utils/logger/logger';
+import { parseAmount } from '../utils/parse-amount';
 import { parseDate } from '../utils/parse-date';
 import { buildTransactionFingerprint } from '../utils/transaction-fingerprint';
 import { resolveTransactionType } from '../utils/transaction-type';
@@ -94,7 +95,7 @@ export class ImportService {
         });
       }
 
-      const amount = Number(row.amount);
+      const amount = parseAmount(row.amount);
       if (Number.isNaN(amount)) {
         this.logger.warn('Invalid amount', { row });
         throw new BadRequestException({
