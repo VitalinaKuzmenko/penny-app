@@ -20,6 +20,7 @@ import DashboardCard from './DashboardCard';
 import SummaryCards from './SummaryCards';
 import PageHero from '@/components/PageHero/PageHero';
 import InsightCards from './InsightCards';
+import AverageCards from './AverageCards';
 import {
   CategoryBreakdownResponse,
   GetIncomeExpenseResponse,
@@ -146,6 +147,8 @@ const MainDashboard = ({
               />
             </DashboardCard>
           </Box>
+
+          <AverageCards pennysViewPageText={pennysViewPageText} />
 
           <DashboardCard>
             <MonthlyCategoryTable

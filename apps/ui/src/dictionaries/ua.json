@@ -393,6 +393,15 @@
       "TOP_MONTH_TITLE": "Найбільше ви витратили в {month}",
       "TOP_MONTH_TEXT": "Усього витрат: {amount}."
     },
+    "AVERAGES": {
+      "INCOME_TITLE": "Середній дохід / міс.",
+      "EXPENSE_TITLE": "Середні витрати / міс.",
+      "SAVINGS_TITLE": "Середні заощадження / міс.",
+      "BASED_ON": "За {range}",
+      "PER_MONTH": "У середньому за місяць",
+      "SAVINGS_CAPTION": "Доходи мінус витрати",
+      "NO_FULL_MONTHS": "Ще немає повних місяців"
+    },
     "FILTERS": {
       "YEAR_PRESETS": {
         "OLDER": "Раніше",

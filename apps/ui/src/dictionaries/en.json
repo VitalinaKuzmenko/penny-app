@@ -399,6 +399,15 @@
       "TOP_MONTH_TITLE": "Your highest spending month was {month}",
       "TOP_MONTH_TEXT": "{amount} in total expenses."
     },
+    "AVERAGES": {
+      "INCOME_TITLE": "Avg income / month",
+      "EXPENSE_TITLE": "Avg expense / month",
+      "SAVINGS_TITLE": "Avg savings / month",
+      "BASED_ON": "Based on {range}",
+      "PER_MONTH": "Average per month",
+      "SAVINGS_CAPTION": "Income minus expenses",
+      "NO_FULL_MONTHS": "No full months yet"
+    },
     "FILTERS": {
       "YEAR_PRESETS": {
         "OLDER": "Older",
