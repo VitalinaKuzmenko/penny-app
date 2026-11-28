@@ -198,6 +198,7 @@
       "FORMAT_TITLE": "CSV format only",
       "FORMAT_TEXT": "Accepted file type",
       "COLUMNS_TITLE": "Required columns",
+      "HEADER_OPTIONAL": "header row optional",
       "SIZE_TITLE": "Max file size",
       "SIZE_TEXT": "5 MB",
       "HELP_TITLE": "Need a hand getting started?",

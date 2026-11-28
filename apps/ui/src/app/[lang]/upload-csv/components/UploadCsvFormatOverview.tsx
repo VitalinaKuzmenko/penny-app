@@ -40,7 +40,7 @@ const UploadCsvFormatOverview = ({
     {
       icon: <ViewListOutlined />,
       title: formatOverviewText.COLUMNS_TITLE,
-      text: columnNames.join(', '),
+      text: `${columnNames.join(', ')} (${formatOverviewText.HEADER_OPTIONAL})`,
     },
     {
       icon: <StorageOutlined />,

@@ -18,6 +18,7 @@ import {
 } from '../prisma/generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TagsService } from '../tags/tags.service';
+import { CSV_COLUMNS, CsvRecord, toCsvRecords } from '../utils/csv-records';
 import { formatDateToString } from '../utils/formatDateToString';
 import { WinstonLogger } from '../utils/logger/logger';
 import { parseAmount } from '../utils/parse-amount';
@@ -42,20 +43,16 @@ export class ImportService {
   ): Promise<ImportCsvResponseDto> {
     this.logger.info('Starting CSV import');
 
-    let records: any[];
+    let records: CsvRecord[];
+    let headers: string[];
+    let firstRowNumber: number;
 
     try {
-      records = parse(buffer, {
-        columns: (headers: string[]) =>
-          headers.map((h) =>
-            h
-              .replace(/^\uFEFF/, '') // remove BOM
-              .trim()
-              .toLowerCase(),
-          ),
+      const rawRows: string[][] = parse(buffer, {
         skip_empty_lines: true,
         trim: true,
       });
+      ({ headers, records, firstRowNumber } = toCsvRecords(rawRows));
       this.logger.debug('CSV parsed', { rows: records.length });
     } catch (err) {
       this.logger.error('CSV parsing failed', err as Error);
@@ -70,11 +67,8 @@ export class ImportService {
       });
     }
 
-    const requiredColumns = ['date', 'description', 'amount'];
-    const actualColumns = Object.keys(records[0]);
-
-    for (const col of requiredColumns) {
-      if (!actualColumns.includes(col)) {
+    for (const col of CSV_COLUMNS) {
+      if (!headers.includes(col)) {
         this.logger.warn('Missing column', { column: col });
         throw new BadRequestException({
           code: 'import.csv_missing_column',
@@ -84,7 +78,7 @@ export class ImportService {
     }
 
     const rowsToInsert = records.map((row, index) => {
-      const rowNumber = index + 2;
+      const rowNumber = index + firstRowNumber;
 
       const date = parseDate(row.date);
       if (!date) {

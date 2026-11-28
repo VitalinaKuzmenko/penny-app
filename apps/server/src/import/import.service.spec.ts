@@ -142,6 +142,63 @@ describe('ImportService', () => {
     );
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    it('imports a file with no header row, reading date, description, amount by position', async () => {
+      const headerless = Buffer.from(
+        [
+          '01/01/2025,Groceries,-45.90',
+          '03/01/2025,Salary,"4,330.61"',
+          '05/01/2025,Coffee,-3.50',
+        ].join('\n'),
+      );
+
+      const result = await service.importCsv(USER_ID, headerless);
+
+      expect(result).toEqual({ importId: NEW_IMPORT_ID });
+      const { data } =
+        prisma.transactionImport.create.mock.calls[0][0].data.rows.createMany;
+      expect(
+        data.map((r: { description: string; amount: number }) => [
+          r.description,
+          r.amount,
+        ]),
+      ).toEqual([
+        ['Groceries', -45.9],
+        ['Salary', 4330.61],
+        ['Coffee', -3.5],
+      ]);
+    });
+
+    it('numbers errors by file line: row 1 is the first line of a headerless file', async () => {
+      const headerless = Buffer.from(
+        '01/01/2025,Groceries,-45.90\n99/99/2025,Coffee,-3.5\n',
+      );
+
+      await expect(
+        service.importCsv(USER_ID, headerless),
+      ).rejects.toMatchObject({
+        response: { code: 'import.invalid_date', meta: { row: 2 } },
+      });
+    });
+
+    it('keeps the "missing column" error for a header row with other names', async () => {
+      const other = Buffer.from(
+        'Transaction Date,Memo,Amount\n01/01/2025,Coffee,-3.5\n',
+      );
+
+      await expect(service.importCsv(USER_ID, other)).rejects.toMatchObject({
+        response: {
+          code: 'import.csv_missing_column',
+          meta: { column: 'date' },
+        },
+      });
+    });
+
+    it('keeps "empty" for a file with only a header row', async () => {
+      await expect(
+        service.importCsv(USER_ID, Buffer.from('date,description,amount\n')),
+      ).rejects.toMatchObject({ response: { code: 'import.csv_empty' } });
+    });
+
     it('reads quoted amounts with thousands separators', async () => {
       const quoted = Buffer.from(
         [
